@@ -1,6 +1,6 @@
 # Daniel Petro Skills
 
-Small, composable Agent Skills by [Daniel Petro](https://www.danielpetro.dev/) for product education, agent-native CLIs, better agent feedback loops, sharper design judgment, and reliable verification.
+Small, composable Agent Skills by [Daniel Petro](https://www.danielpetro.dev/) for video storytelling, product education, agent-native CLIs, better agent feedback loops, sharper design judgment, and reliable verification.
 
 Use them to help users learn a product, discover how a repo builds, prove changes with the right checks, and leave future agents with a loop they can run.
 
@@ -22,6 +22,7 @@ The skills in this repo make those loops explicit through agent prompts, project
 
 ## Skills
 
+- **[ai-video-storytelling](./skills/ai-video-storytelling/SKILL.md)**. Develop an AI video idea that works in a rough cut, then tune the timing, tension, and payoff before polishing it.
 - **[ci-optimize](./skills/ci-optimize/SKILL.md)**. Reduces CI waste and time to trustworthy feedback by measuring run volume, queues, checkout, caching, waiting runners, and test reliability while preserving required checks.
 - **[create-product-learning](./skills/create-product-learning/SKILL.md)** — Creates a connected help center, step-through learning paths, contextual onboarding, and email lessons from actual product behavior. Use it to prepare launch education, guide users to their first useful result, and address repeat support questions.
 - **[design-agent-native-cli](./skills/design-agent-native-cli/SKILL.md)**. Designs and audits CLIs for reliable agent use through non-interactive commands, structured output, safe retries, discoverable contracts, and recoverable workflows.

@@ -1,6 +1,7 @@
 {
   "name": "danielpetro-skills",
   "skills": [
+    "./skills/ai-video-storytelling",
     "./skills/ci-optimize",
     "./skills/create-product-learning",
     "./skills/design-agent-native-cli",

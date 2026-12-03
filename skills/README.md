@@ -1,5 +1,6 @@
 # Skills
 
+- **[ai-video-storytelling](./ai-video-storytelling/SKILL.md)**. Develop the premise, test it with a rough cut, and tune the timing, tension, and payoff.
 - **[ci-optimize](./ci-optimize/SKILL.md)**. Reduce CI waste and feedback latency while preserving merge and release guarantees. Replaces `ci-cost-trim` and `ci-throughput`.
 - **[create-product-learning](./create-product-learning/SKILL.md)** — Create help centers, step-through learning paths, contextual guidance, and email lessons that help users reach first value and learn to use a product.
 - **[design-agent-native-cli](./design-agent-native-cli/SKILL.md)**. Design and audit agent-native CLIs with structured output, safe retries, introspection, async recovery, profiles, and artifact delivery.
