@@ -1,0 +1,4 @@
+interface:
+  display_name: "ML Experiment Review"
+  short_description: "Design ML comparisons and enforce deterministic audit gates"
+  default_prompt: "Use $ml-experiment-review to plan the next ML experiment, run deterministic corpus/verifier/stats/parity/release gates, and make an evidence-backed decision."

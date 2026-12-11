@@ -92,6 +92,7 @@ skills-ref validate skills/create-product-learning
 skills-ref validate skills/design-agent-native-cli
 skills-ref validate skills/design-agent-prompt-loop
 skills-ref validate skills/flutter-design-taste
+skills-ref validate skills/ml-experiment-review
 skills-ref validate skills/setup-build-verify-loop
 python3 -m json.tool .claude-plugin/plugin.json >/dev/null
 ```
