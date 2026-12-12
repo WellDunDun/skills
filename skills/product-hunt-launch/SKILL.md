@@ -5,6 +5,8 @@ description: Prepare or audit a Product Hunt launch for a new product or signifi
 
 # Product Hunt Launch
 
+Adapted from Florent Merian ([@fmerian](https://www.producthunt.com/@fmerian)) and his [Awesome Product Hunt](https://github.com/fmerian/awesome-product-hunt) project. His [Launch Kit](https://github.com/fmerian/awesome-product-hunt/blob/main/product-hunt-launch-kit.md) supplies the packet structure; his [Launch Guide](https://github.com/fmerian/awesome-product-hunt/blob/main/product-hunt-launch-guide.md) covers preparation, launch-day engagement, and follow-up.
+
 Turn an existing product and its evidence into a launch packet the maker can review, submit, and use. Adapt the scope to the request: revise just the requested fields, audit an existing draft, or prepare the full launch.
 
 ## Establish the launch
@@ -15,7 +17,7 @@ Turn an existing product and its evidence into a launch packet the maker can rev
 
 ## Build or review the packet
 
-Use [Product Hunt's current editor guide](https://help.producthunt.com/en/articles/17834537-4-build-your-product-page) for platform requirements. Prefer the live editor if it disagrees with any older checklist. Baseline checked December 12, 2026: direct product URL, name up to 40 characters, tagline up to 60, description up to 500, one to three existing launch tags, square logo, at least one gallery image, and submitter role. Count the final text against the limits. More screenshots, the Maker comment, co-makers, demos, pricing, promo, and shoutouts are separate recommendations or options, not universal requirements.
+For a full packet, fill in the bundled [Launch Worksheet](references/launch-worksheet.md), adapted from Florent's kit. For a review, use it as an inventory and report only relevant gaps. Use [Product Hunt's current editor guide](https://help.producthunt.com/en/articles/17834537-4-build-your-product-page) for platform requirements. Prefer the live editor if it disagrees with any older checklist. Baseline checked December 12, 2026: direct product URL, name up to 40 characters, tagline up to 60, description up to 500, one to three existing launch tags, square logo, at least one gallery image, and submitter role. Count the final text against the limits. More screenshots, the Maker comment, co-makers, demos, pricing, promo, and shoutouts are separate recommendations or options, not universal requirements.
 
 - **Product URL and copy:** Pick the direct destination that fits the goal: working demo, install page, or repo. Avoid shorteners. Keep the promise consistent from the listing through the destination. Make the tagline understandable without the description; use the description to say who it helps, what it does, and what makes it different. Do not invent benchmarks, customer names, quotes, prices, or supported features.
 - **Proof:** Lead the gallery with a real product view that makes the promise visible. If there is enough material, show the input, the key action, and the result in a short sequence. Suggest a brief demo only if helpful. Use synthetic accounts and redact private data in screenshots; label mockups and unreleased features.
@@ -26,6 +28,6 @@ Use [Product Hunt's current editor guide](https://help.producthunt.com/en/articl
 
 Draft outreach for existing users and relevant communities where the maker participates. Ask people to try a specific flow and tell you what worked or where they got stuck. Do not solicit votes, trade votes, buy engagement, use extra accounts or bots, reward votes, or send unsolicited bulk messages. Use [Product Hunt's promotion rules](https://help.producthunt.com/en/articles/17734384-5-how-to-promote-your-launch-and-what-to-avoid) and its [launch FAQ](https://help.producthunt.com/en/articles/17734646-8-launch-faq-and-myths) as the authority. Assign someone to answer launch-day questions, then record the chosen outcome and the top product changes suggested by feedback. Default to a draft or audit. Do not upload, post, schedule, contact anyone, or spend money without the user's separate authorization for that action.
 
-## Source and examples
+## Use the right example
 
-Adapted from [Florent Merian's Product Hunt Launch Kit](https://github.com/fmerian/awesome-product-hunt/blob/main/product-hunt-launch-kit.md), not an official skill from Florent or Product Hunt. Use [Mastra 1.0](https://www.producthunt.com/p/mastra/mastra-1-0-reasoning) as an example of consistent copy and a destination chosen to fit the launch goal; use [Kilo Code](https://www.producthunt.com/p/kilocode/reverse-engineering-kilo-s-recent-product-hunt-launch) for a compact gallery and a feedback-first comment. Treat both as examples, not causal evidence that a tactic improves rank.
+Read [Florent's resources and launch examples](references/examples.md) when choosing a case, preparing a workshop, or doing a teardown. Pick one case whose launch situation fits and optionally contrast it with a different approach. Use the live launch page to check artifacts, the author's write-up to understand reported decisions, and Product Hunt's docs for rules. Don't treat the examples, launch ranks, or claims about timing and hunters as proof of what caused the result.
