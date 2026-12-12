@@ -8,6 +8,7 @@
     "./skills/design-agent-prompt-loop",
     "./skills/flutter-design-taste",
     "./skills/ml-experiment-review",
+    "./skills/product-hunt-launch",
     "./skills/setup-build-verify-loop"
   ]
 }
