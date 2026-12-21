@@ -30,7 +30,7 @@ Only launch fine-tuning if the base model + clean prompt/harness fails your targ
 
 1. **Data, lineage & causal hygiene:** `tracevet lint train.jsonl --holdout dev.jsonl --strict` (`TL001`–`TL007`, including lineage keys & causal timestamps; or zero-install `scripts/audit_corpus.py`). Use `tracevet scrub` to clean ref tags, duplicates, and holdout overlaps with a SHA-256 receipt, and `tracevet gate` to block training scripts on 1-byte dataset/verifier drift.
 2. **Verifier & judge integrity:** `tracevet qualify controls.json --cmd "..." --repeats 3` (`VQ001`–`VQ006` 5-control suite) and/or `scripts/check_verifier_mutants.py` (`nop` fails, `oracle` passes, every broken/hacked mutant fails).
-3. **Model & runtime contract:** `scripts/check_model_contract.py` (`renderer`, `coded-tokens`, and served-runtime `parity`).
+3. **Model, adapter & runtime contract:** `tracevet adapter-check` (`AD001`–`AD003` for safetensors rank/scale/provenance and merge-norm controls) + `scripts/check_model_contract.py` (`renderer`, `coded-tokens`, and served-runtime `parity`, checking raw `max |Δp|` before enabling prefix caching on hybrid SSM/attention models).
 4. **Statistical reality check:** `scripts/paired_stats.py` (paired/clustered CIs, exact/Monte Carlo `(1 + k) / (B + 1)` p-values, and verbatim failure IDs).
 5. **Release & paper hygiene:** `scripts/audit_release.py` (manifest alignment, checksums, and zero hardcoded/stale numbers).
 
