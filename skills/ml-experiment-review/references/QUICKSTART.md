@@ -28,15 +28,16 @@ Only launch fine-tuning if the base model + clean prompt/harness fails your targ
 
 ## Step 3 — Run the 5 Gates in Order
 
-1. **Data & shortcuts:** `scripts/audit_corpus.py` (catch duplicates, leakage, banned tokens, and Naive Bayes lexical shortcuts).
-2. **Verifier integrity:** `scripts/check_verifier_mutants.py` (`nop` fails, `oracle` passes, every broken/hacked mutant fails).
+1. **Data, lineage & causal hygiene:** `tracevet lint train.jsonl --holdout dev.jsonl --strict` (`TL001`–`TL007`, including lineage keys & causal timestamps; or zero-install `scripts/audit_corpus.py`). Use `tracevet scrub` to clean ref tags, duplicates, and holdout overlaps with a SHA-256 receipt, and `tracevet gate` to block training scripts on 1-byte dataset/verifier drift.
+2. **Verifier & judge integrity:** `tracevet qualify controls.json --cmd "..." --repeats 3` (`VQ001`–`VQ006` 5-control suite) and/or `scripts/check_verifier_mutants.py` (`nop` fails, `oracle` passes, every broken/hacked mutant fails).
 3. **Model & runtime contract:** `scripts/check_model_contract.py` (`renderer`, `coded-tokens`, and served-runtime `parity`).
 4. **Statistical reality check:** `scripts/paired_stats.py` (paired/clustered CIs, exact/Monte Carlo `(1 + k) / (B + 1)` p-values, and verbatim failure IDs).
 5. **Release & paper hygiene:** `scripts/audit_release.py` (manifest alignment, checksums, and zero hardcoded/stale numbers).
 
-## Recommended Companion Skills
+## Recommended Companion Skills & Tools
 
-Install an execution skill alongside `ml-experiment-review` for a complete end-to-end post-training workflow:
+Install these alongside `ml-experiment-review` for a complete end-to-end post-training workflow:
+- **Pre-flight trace linting, verifier qualification & SHA-256 project gates ([WellDunDun/tracevet](https://github.com/WellDunDun/tracevet)):** `pip install tracevet` + `npx skills add WellDunDun/tracevet -g -s tracevet tracevet-setup`
 - **Hugging Face (`huggingface/skills`):** `trl-training`, `hf-mem`, `huggingface-datasets`, `huggingface-trackio`
 - **Single-GPU local / Colab:** `unsloth-finetuning`
 - **Managed cloud training:** `fireworks-training` (`research`, `configure`, `debug`)
