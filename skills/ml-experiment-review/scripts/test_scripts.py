@@ -138,6 +138,82 @@ def test_paired_stats_mcnemar_cluster_timeout_and_veto(tmp_path: pathlib.Path) -
     assert rep["metrics"]["u"]["base_only_ids"] == ["c8_t0", "c8_t1", "c9_t0", "c9_t1"]
 
 
+def test_paired_stats_fail_closed_and_holm_gating(tmp_path: pathlib.Path) -> None:
+    # 1. Duplicate IDs, unmatched IDs, missing metric key, and missing cluster_key must fail closed.
+    b_dup = tmp_path / "b_dup.jsonl"
+    c_dup = tmp_path / "c_dup.jsonl"
+    b_dup.write_text(
+        "\n".join(json.dumps(r) for r in [
+            {"id": "x1", "m": 1, "cl": "a"},
+            {"id": "x1", "m": 0, "cl": "a"},
+            {"id": "x_only_b", "m": 1, "cl": "b"},
+        ]) + "\n",
+        encoding="utf-8",
+    )
+    c_dup.write_text(
+        "\n".join(json.dumps(r) for r in [
+            {"id": "x1", "m": 1, "cl": "a"},
+            {"id": "x_only_c", "m": 0, "cl": "c"},
+        ]) + "\n",
+        encoding="utf-8",
+    )
+    rc_dup, rep_dup = _run("paired_stats.py", "--baseline", str(b_dup), "--candidate", str(c_dup), "--metric", "m")
+    assert rc_dup == 1 and rep_dup["passed"] is False
+    fails = " ".join(rep_dup["failures"])
+    assert "baseline_duplicate_ids" in fails
+    assert "baseline_unmatched_ids" in fails
+    assert "candidate_unmatched_ids" in fails
+
+    # 2. Explicit --allow-unmatched permits intersection when IDs are unique, while still failing on duplicates.
+    b_unm = tmp_path / "b_unm.jsonl"
+    c_unm = tmp_path / "c_unm.jsonl"
+    b_unm.write_text("\n".join(json.dumps(r) for r in [{"id": "a1", "m": 1}, {"id": "only_b", "m": 0}]) + "\n", encoding="utf-8")
+    c_unm.write_text("\n".join(json.dumps(r) for r in [{"id": "a1", "m": 1}, {"id": "only_c", "m": 0}]) + "\n", encoding="utf-8")
+    rc_strict, rep_strict = _run("paired_stats.py", "--baseline", str(b_unm), "--candidate", str(c_unm), "--metric", "m")
+    assert rc_strict == 1 and rep_strict["passed"] is False
+    rc_optin, rep_optin = _run(
+        "paired_stats.py", "--baseline", str(b_unm), "--candidate", str(c_unm), "--metric", "m", "--allow-unmatched"
+    )
+    assert rc_optin == 0 and rep_optin["passed"] is True and rep_optin["aligned_n"] == 1
+
+    # 3. Missing metric key and missing cluster_key fail closed instead of defaulting to 0 or cid.
+    b_miss = tmp_path / "b_miss.jsonl"
+    c_miss = tmp_path / "c_miss.jsonl"
+    b_miss.write_text("\n".join(json.dumps(r) for r in [{"id": "k1", "m": 1}, {"id": "k2", "m": 0}]) + "\n", encoding="utf-8")
+    c_miss.write_text("\n".join(json.dumps(r) for r in [{"id": "k1"}, {"id": "k2", "m": 0}]) + "\n", encoding="utf-8")
+    rc_miss, rep_miss = _run(
+        "paired_stats.py", "--baseline", str(b_miss), "--candidate", str(c_miss), "--metric", "m", "--cluster-key", "cl"
+    )
+    assert rc_miss == 1 and rep_miss["passed"] is False
+    fails_m = " ".join(rep_miss["failures"])
+    assert "candidate_missing_metric:m" in fails_m
+    assert "missing_cluster_key:cl" in fails_m
+
+    # 3. --require-p-lt enforces Holm-adjusted p-value (not raw p-value) and cluster Holm p when --cluster-key is set.
+    # 6 discordant pairs on m1 (raw exact McNemar p = 2 * 0.5^6 = 0.03125 < 0.05),
+    # 0 discordant on m2 (p = 1.0). Across 2 metrics, Holm-adjusted p for m1 = 2 * 0.03125 = 0.0625 >= 0.05!
+    b_holm = tmp_path / "b_holm.jsonl"
+    c_holm = tmp_path / "c_holm.jsonl"
+    b_rows = [{"id": f"r{i}", "cl": f"c{i // 2}", "m1": 0, "m2": 1} for i in range(6)]
+    c_rows = [{"id": f"r{i}", "cl": f"c{i // 2}", "m1": 1, "m2": 1} for i in range(6)]
+    b_holm.write_text("\n".join(json.dumps(r) for r in b_rows) + "\n", encoding="utf-8")
+    c_holm.write_text("\n".join(json.dumps(r) for r in c_rows) + "\n", encoding="utf-8")
+    rc_holm, rep_holm = _run(
+        "paired_stats.py",
+        "--baseline", str(b_holm),
+        "--candidate", str(c_holm),
+        "--metric", "m1",
+        "--metric", "m2",
+        "--cluster-key", "cl",
+        "--require-p-lt", "m1=0.05",
+    )
+    assert rc_holm == 1 and rep_holm["passed"] is False
+    assert abs(rep_holm["metrics"]["m1"]["mcnemar_p"] - 0.03125) < 1e-12
+    assert abs(rep_holm["metrics"]["m1"]["mcnemar_holm_p"] - 0.0625) < 1e-12
+    assert any("significance_not_met:m1 mcnemar_holm_p=" in f for f in rep_holm["failures"])
+    assert any("cluster_significance_not_met:m1 cluster_holm_p=" in f for f in rep_holm["failures"])
+
+
 def test_check_model_contract_parity_and_renderer(tmp_path: pathlib.Path) -> None:
     ref = tmp_path / "ref.jsonl"
     cand = tmp_path / "cand.jsonl"
@@ -146,8 +222,22 @@ def test_check_model_contract_parity_and_renderer(tmp_path: pathlib.Path) -> Non
     ref.write_text("\n".join(json.dumps(r) for r in ref_rows) + "\n", encoding="utf-8")
     cand.write_text("\n".join(json.dumps(r) for r in cand_ok) + "\n", encoding="utf-8")
 
-    rc, rep = _run("check_model_contract.py", "parity", "--ref", str(ref), "--cand", str(cand), "--max-p50-ms", "200")
+    rc, rep = _run("check_model_contract.py", "parity", "--ref", str(ref), "--cand", str(cand), "--max-p50-ms", "200", "--max-p95-ms", "200")
     assert rc == 0 and rep["label_parity_pct"] == 100.0 and rep["block_parity_pct"] == 100.0
+
+    # Full-precision max_abs_prob_diff catches 1e-9 drift against a 1e-12 gate (previously rounded to 0.0!)
+    cand_tiny = [{"id": f"r{i}", "label": "a", "block": i < 5, "p_attack": (0.9 if i < 5 else 0.1) + 1e-9, "lat_ms": 150 + 20 * i} for i in range(10)]
+    cand_tiny_f = tmp_path / "cand_tiny.jsonl"
+    cand_tiny_f.write_text("\n".join(json.dumps(r) for r in cand_tiny) + "\n", encoding="utf-8")
+    rc_tiny, rep_tiny = _run(
+        "check_model_contract.py", "parity",
+        "--ref", str(ref), "--cand", str(cand_tiny_f),
+        "--max-prob-diff", "1e-12", "--max-p95-ms", "250",
+    )
+    assert rc_tiny == 1 and rep_tiny["passed"] is False
+    assert rep_tiny["max_abs_prob_diff"] > 5e-10
+    assert any("max_prob_diff=" in f for f in rep_tiny["failures"])
+    assert any("p95_ms=" in f for f in rep_tiny["failures"])
 
     # Non-extending multi-turn template failure
     pretok = tmp_path / "pretok.json"

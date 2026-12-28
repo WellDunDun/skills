@@ -90,8 +90,8 @@ def cmd_parity(args: argparse.Namespace) -> int:
     n = len(ids)
     label_pct = round(label_match / n * 100.0, 2)
     block_pct = round(block_match / block_checked * 100.0, 2) if block_checked else None
-    mean_diff = round(sum(prob_diffs) / len(prob_diffs), 5) if prob_diffs else None
-    max_diff = round(max(prob_diffs), 5) if prob_diffs else None
+    mean_diff = (sum(prob_diffs) / len(prob_diffs)) if prob_diffs else None
+    max_diff = max(prob_diffs) if prob_diffs else None
     p50 = _percentile(latencies, 50.0)
     p95 = _percentile(latencies, 95.0)
 
@@ -100,10 +100,23 @@ def cmd_parity(args: argparse.Namespace) -> int:
         failures.append(f"label_parity={label_pct}% < {args.min_label_parity}%")
     if block_pct is not None and block_pct < args.min_block_parity:
         failures.append(f"block_parity={block_pct}% < {args.min_block_parity}%")
-    if mean_diff is not None and args.max_mean_prob_diff is not None and mean_diff > args.max_mean_prob_diff:
-        failures.append(f"mean_prob_diff={mean_diff} > {args.max_mean_prob_diff}")
-    if p50 is not None and args.max_p50_ms is not None and p50 > args.max_p50_ms:
-        failures.append(f"p50_ms={p50} > {args.max_p50_ms}")
+    if args.max_mean_prob_diff is not None and mean_diff is not None and mean_diff > args.max_mean_prob_diff:
+        failures.append(f"mean_prob_diff={mean_diff:.12g} > {args.max_mean_prob_diff:.12g}")
+    if args.max_prob_diff is not None:
+        if max_diff is None:
+            failures.append(f"max_prob_diff_unavailable:prob_key={args.prob_key!r} missing")
+        elif max_diff > args.max_prob_diff:
+            failures.append(f"max_prob_diff={max_diff:.12g} > {args.max_prob_diff:.12g}")
+    if args.max_p50_ms is not None:
+        if p50 is None:
+            failures.append(f"p50_ms_unavailable:latency_key={args.latency_key!r} missing")
+        elif p50 > args.max_p50_ms:
+            failures.append(f"p50_ms={p50} > {args.max_p50_ms}")
+    if args.max_p95_ms is not None:
+        if p95 is None:
+            failures.append(f"p95_ms_unavailable:latency_key={args.latency_key!r} missing")
+        elif p95 > args.max_p95_ms:
+            failures.append(f"p95_ms={p95} > {args.max_p95_ms}")
 
     report = {
         "passed": len(failures) == 0,
@@ -222,7 +235,9 @@ def main() -> int:
     p_par.add_argument("--min-label-parity", type=float, default=95.0)
     p_par.add_argument("--min-block-parity", type=float, default=98.0)
     p_par.add_argument("--max-mean-prob-diff", type=float, default=0.05)
+    p_par.add_argument("--max-prob-diff", type=float, default=None, help="Fail if full-precision max |delta p| exceeds this threshold (e.g. 1e-12).")
     p_par.add_argument("--max-p50-ms", type=float, default=None)
+    p_par.add_argument("--max-p95-ms", type=float, default=None, help="Fail if p95 latency in ms exceeds this threshold.")
 
     p_ren = sub.add_parser("renderer", help="Verify multi-turn chat template prefix-extension property.")
     p_ren.add_argument("--conversations", required=True)

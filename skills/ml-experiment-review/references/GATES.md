@@ -42,10 +42,11 @@ Manifest shape (single object or list of objects):
 ## 3. Training & Serving Contract Checks (`scripts/check_model_contract.py`)
 
 ```sh
-# Hosted BF16 vs. local quantized parity + latency
+# Hosted BF16 vs. local quantized parity + latency (full float precision for prob diff)
 python3 scripts/check_model_contract.py parity \
   --ref evals/bf16.jsonl --cand evals/mlx4bit.jsonl \
-  --min-label-parity 98.0 --min-block-parity 100.0 --max-mean-prob-diff 0.03
+  --min-label-parity 98.0 --min-block-parity 100.0 \
+  --max-mean-prob-diff 0.03 --max-prob-diff 1e-12 --max-p95-ms 250.0
 
 # Multi-turn chat-template prefix-extension check
 python3 scripts/check_model_contract.py renderer \
@@ -68,6 +69,8 @@ python3 scripts/paired_stats.py \
 ```
 
 - Computes exact Clopper–Pearson 95% CIs, exact two-sided McNemar `p`, cluster sign-flip permutation `p` (`--cluster-key`, exact for `<= 16` nonzero clusters else seeded Monte Carlo), Holm–Bonferroni adjustment, and deadline vs. no-timeout accounting (`--timeout-key`).
+- Fails closed on duplicate IDs, unmatched IDs (unless `--allow-unmatched` is passed explicitly), missing/null metric keys, and missing or conflicting `--cluster-key` values.
+- `--require-p-lt key=p_max` gates on `mcnemar_holm_p < p_max` (and also `cluster_permutation.holm_p < p_max` whenever `--cluster-key` is supplied).
 - Prints exact `cand_only_ids`, `base_only_ids`, and `candidate_zero_ids_sample` for verbatim trajectory inspection.
 
 ## 5. Release, Manifest & arXiv Paper Audit (`scripts/audit_release.py`)
