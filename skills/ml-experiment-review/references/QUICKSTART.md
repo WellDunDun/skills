@@ -37,7 +37,8 @@ Only launch fine-tuning if the base model + clean prompt/harness fails your targ
 ## Recommended Companion Skills & Tools
 
 Install these alongside `ml-experiment-review` for a complete end-to-end post-training workflow:
-- **Pre-flight trace linting, verifier qualification & SHA-256 project gates ([WellDunDun/tracevet](https://github.com/WellDunDun/tracevet)):** `pip install tracevet` + `npx skills add WellDunDun/tracevet -g -s tracevet tracevet-setup`
+- **Pre-flight trace linting, verifier qualification & SHA-256 project gates ([WellDunDun/tracevet](https://github.com/WellDunDun/tracevet)):** `pip install tracevet` / `npx tracevet` + `npx skills add WellDunDun/tracevet -g -s tracevet tracevet-setup`
+- **Budget-capped numeric & Pareto HPO ([optuna/optuna](https://github.com/optuna/optuna)):** TPE for scalar knobs on plateaus, NSGA-II for quality × cost Pareto curves, Hyperband / `WilcoxonPruner` for early stopping and paired mid-eval pruning
 - **Hugging Face (`huggingface/skills`):** `trl-training`, `hf-mem`, `huggingface-datasets`, `huggingface-trackio`
 - **Single-GPU local / Colab:** `unsloth-finetuning`
 - **Managed cloud training:** `fireworks-training` (`research`, `configure`, `debug`)
